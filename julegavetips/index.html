@@ -62,6 +62,21 @@
     .vare-kort .bestill-info { display: none; }
     .vare-kort .kun-popup { display: none; }
     .kort-popup .kun-popup { display: block; }
+    .del-knapp { display: inline-block; background: #fff; color: #234D15; font-weight: 700; border: 2px solid #234D15; border-radius: 999px; padding: 8px 18px; font-size: 0.9rem; cursor: pointer; }
+    .del-knapp:hover { background: #f0f4ee; }
+    .onske-knapp { position: absolute; top: 12px; left: 12px; z-index: 3; width: 40px; height: 40px; border: none; border-radius: 50%; background: rgba(255,255,255,0.94); font-size: 1.15rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(31,42,36,0.25); }
+    #onskeliste-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 1100; background: #234D15; color: #fff; border-radius: 999px; padding: 10px 18px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(31,42,36,0.35); font-size: 0.95rem; max-width: calc(100vw - 32px); cursor: pointer; }
+    #onskeliste-bar[hidden] { display: none; }
+    #onskeliste-bar button { border: none; cursor: pointer; background: #fff; color: #234D15; font-weight: 700; border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; white-space: nowrap; }
+    #onskeliste-panel { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 1100; background: #fff; color: #1f2a24; border-radius: 14px; padding: 18px; box-shadow: 0 12px 32px rgba(31,42,36,0.35); width: 340px; max-width: calc(100vw - 32px); max-height: 55vh; overflow: auto; }
+    #onskeliste-panel[hidden] { display: none; }
+    #onskeliste-panel h4 { margin: 0 0 10px; color: #234D15; }
+    .onske-rad { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e8ece7; font-size: 0.92rem; }
+    .onske-rad button { border: none; background: none; color: #b3261e; font-size: 1.05rem; cursor: pointer; padding: 2px 6px; }
+    .onske-handling { display: flex; gap: 10px; margin-top: 14px; }
+    .onske-handling button { flex: 1; border: none; cursor: pointer; font-weight: 700; border-radius: 999px; padding: 10px 14px; font-size: 0.9rem; }
+    .onske-del { background: #234D15; color: #fff; }
+    .onske-tom { background: #f0f4ee; color: #234D15; }
     #kort-modal { position: fixed; inset: 0; background: rgba(20,28,22,0.55); z-index: 1000; display: none; padding: 24px 16px; overflow-y: auto; }
     #kort-modal.aapen { display: flex; align-items: flex-start; justify-content: center; }
     #kort-modal-lukke { position: absolute; top: 16px; right: 20px; background: #fff; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 1.4rem; cursor: pointer; color: #234D15; box-shadow: 0 4px 12px rgba(31,42,36,0.25); }
@@ -138,6 +153,10 @@
       <p style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <span style="background:#234D15;color:#fff;font-weight:600;font-size:0.85rem;padding:6px 14px;border-radius:999px;letter-spacing:0.02em;">🛍️ Klikk og hent</span>
         <span style="color:#4a544c;">Bestill på forhånd og betal med Vipps – <strong>vi sender ingenting i posten.</strong> Beløpet reserveres til vi har sjekket lageret; du får SMS når varen er pakket, og henter den selv i gårdsbutikken på Fladmark.</span>
+      </p>
+      <p style="margin-top:12px;">
+        <button class="del-knapp" type="button" onclick="delSiden()">🔗 Del julegavetipsene</button>
+        <span style="display:inline-block;margin-left:10px;color:#6b756d;font-size:0.88rem;">Send siden til en som trenger julegave-idéer – eller lag en ønskeliste med hjertene.</span>
       </p>
 
       <div class="gave-grid">
@@ -257,6 +276,137 @@
     <p>© 2026 Fladmark gård</p>
   </footer>
 
+  <div id="onskeliste-bar" hidden>🎁 <strong>Ønskeliste</strong> (<span id="onske-antall">0</span>)<button type="button" id="onske-vis">Vis</button></div>
+  <div id="onskeliste-panel" hidden>
+    <h4>Min juleønskeliste 🎁</h4>
+    <div id="onskeliste-innhold"></div>
+    <div class="onske-handling">
+      <button type="button" class="onske-del" onclick="delOnskeliste()">Del ønskelisten</button>
+      <button type="button" class="onske-tom" onclick="tomOnskeliste()">Nullstill</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var NOKKEL = 'fladmark-onskeliste';
+      function les() { try { return JSON.parse(localStorage.getItem(NOKKEL) || '[]'); } catch (e) { return []; } }
+      function lagre(l) { try { localStorage.setItem(NOKKEL, JSON.stringify(l)); } catch (e) {} }
+      var bar = document.getElementById('onskeliste-bar');
+      var panel = document.getElementById('onskeliste-panel');
+      var antallEl = document.getElementById('onske-antall');
+      var innholdEl = document.getElementById('onskeliste-innhold');
+
+      function kortInfo(k) {
+        var t = k.querySelector('h3');
+        var p = k.querySelector('.pris');
+        return { navn: t ? t.textContent.trim() : '', pris: p ? p.textContent.trim() : '' };
+      }
+
+      function finnes(l, navn) { for (var i = 0; i < l.length; i++) { if (l[i].navn === navn) return true; } return false; }
+
+      function oppdater() {
+        var l = les();
+        var kort = document.querySelectorAll('.vare-kort');
+        for (var i = 0; i < kort.length; i++) {
+          var k = kort[i];
+          var b = k.querySelector('.onske-knapp');
+          if (!b) continue;
+          var info = kortInfo(k);
+          var paa = finnes(l, info.navn);
+          b.classList.toggle('paa', paa);
+          b.textContent = paa ? '❤️' : '🤍';
+          b.setAttribute('aria-label', paa ? 'Fjern ' + info.navn + ' fra ønskelisten' : 'Legg ' + info.navn + ' i ønskelisten');
+        }
+        antallEl.textContent = String(l.length);
+        bar.hidden = l.length === 0 && panel.hidden;
+        innholdEl.innerHTML = '';
+        for (var j = 0; j < l.length; j++) {
+          (function (vare) {
+            var rad = document.createElement('div');
+            rad.className = 'onske-rad';
+            var navn = document.createElement('span');
+            navn.innerHTML = '<strong>' + vare.navn + '</strong>' + (vare.pris ? ' <span style="color:#6b756d;">' + vare.pris + '</span>' : '');
+            var fjern = document.createElement('button');
+            fjern.type = 'button';
+            fjern.textContent = '✕';
+            fjern.setAttribute('aria-label', 'Fjern ' + vare.navn);
+            fjern.onclick = function () { byttVare(vare.navn, vare.pris, true); };
+            rad.appendChild(navn); rad.appendChild(fjern);
+            innholdEl.appendChild(rad);
+          })(l[j]);
+        }
+        if (l.length === 0) { panel.hidden = true; }
+      }
+
+      function byttVare(navn, pris, fjern) {
+        var l = les();
+        if (finnes(l, navn)) {
+          var ny = [];
+          for (var i = 0; i < l.length; i++) { if (l[i].navn !== navn) ny.push(l[i]); }
+          lagre(ny);
+        } else if (!fjern) {
+          l.push({ navn: navn, pris: pris || '' });
+          lagre(l);
+        }
+        oppdater();
+      }
+
+      // Lag hjerteknapp på alle varekort
+      var kort = document.querySelectorAll('.vare-kort');
+      for (var i = 0; i < kort.length; i++) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'onske-knapp';
+        kort[i].appendChild(b);
+      }
+      oppdater();
+
+      // Delegert klikk så hjertene virker også i popup-kopier
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('.onske-knapp');
+        if (b) {
+          e.stopPropagation();
+          var k = b.closest('.vare-kort');
+          if (k) { var info = kortInfo(k); byttVare(info.navn, info.pris, false); }
+        }
+      });
+
+      document.getElementById('onske-vis').addEventListener('click', function (e) { e.stopPropagation(); panel.hidden = !panel.hidden; oppdater(); });
+      bar.addEventListener('click', function () { panel.hidden = !panel.hidden; oppdater(); });
+    })();
+
+    function delSiden() {
+      var data = { title: 'Julegavetips fra Fladmark gård', text: 'Se julegavene fra Fladmark gård – te, kaffe, honning, eplemost og mer. Klikk og hent i Askim!', url: location.href };
+      if (navigator.share) { navigator.share(data).catch(function () {}); }
+      else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(function () { alert('Lenken er kopiert – lim den inn i en melding!'); }, function () { alert(location.href); });
+      } else { alert(location.href); }
+    }
+
+    function delOnskeliste() {
+      var l = [];
+      try { l = JSON.parse(localStorage.getItem('fladmark-onskeliste') || '[]'); } catch (e) {}
+      if (!l.length) { alert('Ønskelisten er tom – trykk på hjertene på varene først!'); return; }
+      var tekst = 'Min juleønskeliste fra Fladmark gård 🎁:\n';
+      for (var i = 0; i < l.length; i++) { tekst += '– ' + l[i].navn + (l[i].pris ? ' (' + l[i].pris + ')' : '') + '\n'; }
+      tekst += '\nSe varene her: ' + location.href;
+      if (navigator.share) { navigator.share({ title: 'Min juleønskeliste fra Fladmark gård', text: tekst }).catch(function () {}); }
+      else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tekst).then(function () { alert('Ønskelisten er kopiert – lim den inn i en melding!'); }, function () { alert(tekst); });
+      } else { alert(tekst); }
+    }
+
+    function tomOnskeliste() {
+      try { localStorage.removeItem('fladmark-onskeliste'); } catch (e) {}
+      var panel = document.getElementById('onskeliste-panel');
+      if (panel) panel.hidden = true;
+      var bar = document.getElementById('onskeliste-bar');
+      if (bar) bar.hidden = true;
+      var knapper = document.querySelectorAll('.onske-knapp');
+      for (var i = 0; i < knapper.length; i++) { knapper[i].classList.remove('paa'); knapper[i].textContent = '🤍'; }
+    }
+  </script>
+
   <!-- Modal for å åpne varekort i full størrelse -->
   <div id="kort-modal" role="dialog" aria-modal="true" aria-label="Vareinformasjon">
     <button id="kort-modal-lukke" aria-label="Lukk">&times;</button>
@@ -289,7 +439,7 @@
       for (var i = 0; i < kort.length; i++) {
         (function (k) {
           k.addEventListener('click', function (e) {
-            if (e.target.closest('a, details, summary')) return;
+            if (e.target.closest('a, button, details, summary')) return;
             aapne(k);
           });
         })(kort[i]);
