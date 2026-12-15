@@ -248,9 +248,9 @@
             <img src="../bilder/havsalt-musli.jpg" alt="Norsk havsalt og müsli med mango" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
           </div>
           <h3>Og mye mer!</h3>
-          <p>I gårdsbutikken finner du også egg fra gården, plommesyltetøy, müsli, sprøtt knekkebrød, havsalt – både fint og med rosa pepper – og mye mer. Kom innom og se!</p>
+          <p>I gårdsbutikken finner du også egg fra gården, spekepølser fra Rekedal Pølsefabrikk, plommesyltetøy, müsli, sprøtt knekkebrød, havsalt – både fint og med rosa pepper – og mye mer. Kom innom og se!</p>
         </div>
-<div class="vare-kort">
+<div class="vare-kort ingen-handling">
           <h3 style="margin-top:4px;">Vi pakker det du ønsker 🎁</h3>
           <p>Vil du sette sammen din egen gave? Velg blant varene våre – så pakker vi det du ønsker, ferdig til å legge under treet.</p>
         </div>
@@ -353,8 +353,8 @@
         oppdater();
       }
 
-      // Lag hjerteknapp på alle varekort
-      var kort = document.querySelectorAll('.vare-kort');
+      // Lag hjerteknapp på alle varekort (unntatt rene infokort)
+      var kort = document.querySelectorAll('.vare-kort:not(.ingen-handling)');
       for (var i = 0; i < kort.length; i++) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -416,7 +416,7 @@
           .replace(/[æÆ]/g, 'ae').replace(/[øØ]/g, 'o').replace(/[åÅ]/g, 'a')
           .replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
       }
-      var kort = document.querySelectorAll('.vare-kort');
+      var kort = document.querySelectorAll('.vare-kort:not(.ingen-handling)');
       for (var i = 0; i < kort.length; i++) {
         var t = kort[i].querySelector('h3');
         if (t) { kort[i].setAttribute('data-id', slug(t.textContent)); }
