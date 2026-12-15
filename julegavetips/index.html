@@ -77,7 +77,7 @@
     .onske-handling button { flex: 1; border: none; cursor: pointer; font-weight: 700; border-radius: 999px; padding: 10px 14px; font-size: 0.9rem; }
     .onske-del { background: #234D15; color: #fff; }
     .onske-tom { background: #f0f4ee; color: #234D15; }
-    .del-kort-knapp { position: absolute; top: 12px; left: 58px; z-index: 3; width: 40px; height: 40px; border: none; border-radius: 50%; background: rgba(255,255,255,0.94); font-size: 0.95rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(31,42,36,0.25); }
+    .opplevelse-kort { position: relative; }
     #kort-modal { position: fixed; inset: 0; background: rgba(20,28,22,0.55); z-index: 1000; display: none; padding: 24px 16px; overflow-y: auto; }
     #kort-modal.aapen { display: flex; align-items: flex-start; justify-content: center; }
     #kort-modal-lukke { position: absolute; top: 16px; right: 20px; background: #fff; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 1.4rem; cursor: pointer; color: #234D15; box-shadow: 0 4px 12px rgba(31,42,36,0.25); }
@@ -151,14 +151,10 @@
       <h2 style="margin-top:64px;">Godsaker fra butikken</h2>
       <div class="underline"></div>
       <p>I gårdsbutikken finner du alt fra te og kaffe til honningpakke og eplemost – perfekt å pakke inn eller sette på julebordet.</p>
-      <p style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span style="background:#234D15;color:#fff;font-weight:600;font-size:0.85rem;padding:6px 14px;border-radius:999px;letter-spacing:0.02em;">🛍️ Klikk og hent</span>
-        <span style="color:#4a544c;">Bestill på forhånd og betal med Vipps – <strong>vi sender ingenting i posten.</strong> Beløpet reserveres til vi har sjekket lageret; du får SMS når varen er pakket, og henter den selv i gårdsbutikken på Fladmark.</span>
+      <p style="margin-top:18px;">
+        <span style="display:inline-block;background:#234D15;color:#fff;font-weight:600;font-size:0.85rem;padding:6px 14px;border-radius:999px;letter-spacing:0.02em;">🛍️ Klikk og hent</span>
       </p>
-      <p style="margin-top:12px;">
-        <button class="del-knapp" type="button" onclick="delSiden()">🔗 Del julegavetipsene</button>
-        <span style="display:inline-block;margin-left:10px;color:#6b756d;font-size:0.88rem;">Send siden til en som trenger julegave-idéer – eller lag en ønskeliste med hjertene.</span>
-      </p>
+      <p style="margin:10px 0 0;max-width:680px;color:#4a544c;">Bestill på forhånd og betal med Vipps – <strong>vi sender ingenting i posten.</strong> Beløpet reserveres til vi har sjekket lageret; du får SMS når varen er pakket, og henter den selv i gårdsbutikken på Fladmark. Trykk på hjertene på varene for å lage en ønskeliste du kan dele.</p>
 
       <div class="gave-grid">
         <div class="vare-kort">
@@ -259,7 +255,9 @@
         <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
           <a href="tel:+4798816111" style="background:#fff;color:#234D15;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:999px;display:inline-block;">📞 Ring: 988 16 111</a>
           <a href="mailto:espen@fladmarkgard.no" style="background:#fff;color:#234D15;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:999px;display:inline-block;">✉️ espen@fladmarkgard.no</a>
+          <button class="del-knapp" type="button" onclick="delSiden()" style="margin-top:4px;">🔗 Del julegavetipsene</button>
         </div>
+        <p style="margin:14px auto 0;max-width:480px;font-size:0.88rem;opacity:0.85;">Send siden til en som trenger julegave-idéer – trykk på hjertene på varene for å lage en delbar ønskeliste.</p>
       </div>
     </div>
   </section>
@@ -305,7 +303,7 @@
 
       function oppdater() {
         var l = les();
-        var kort = document.querySelectorAll('.vare-kort');
+        var kort = document.querySelectorAll('.vare-kort, .opplevelse-kort');
         for (var i = 0; i < kort.length; i++) {
           var k = kort[i];
           var b = k.querySelector('.onske-knapp');
@@ -350,8 +348,8 @@
         oppdater();
       }
 
-      // Lag hjerteknapp på alle varekort (unntatt rene infokort)
-      var kort = document.querySelectorAll('.vare-kort:not(.ingen-handling)');
+      // Lag hjerteknapp på alle vare- og opplevelseskort
+      var kort = document.querySelectorAll('.vare-kort:not(.ingen-handling), .opplevelse-kort');
       for (var i = 0; i < kort.length; i++) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -406,52 +404,7 @@
     }
   </script>
 
-  <script>
-    (function () {
-      function slug(s) {
-        return s.toLowerCase()
-          .replace(/[æÆ]/g, 'ae').replace(/[øØ]/g, 'o').replace(/[åÅ]/g, 'a')
-          .replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-      }
-      var kort = document.querySelectorAll('.vare-kort:not(.ingen-handling)');
-      for (var i = 0; i < kort.length; i++) {
-        var t = kort[i].querySelector('h3');
-        if (t) { kort[i].setAttribute('data-id', slug(t.textContent)); }
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'del-kort-knapp';
-        b.textContent = '🔗';
-        b.setAttribute('aria-label', 'Del dette kortet');
-        kort[i].appendChild(b);
-      }
-      document.addEventListener('click', function (e) {
-        var b = e.target.closest('.del-kort-knapp');
-        if (!b) return;
-        e.stopPropagation();
-        var k = b.closest('.vare-kort');
-        if (!k) return;
-        var t = k.querySelector('h3');
-        var p = k.querySelector('p');
-        var navn = t ? t.textContent.trim() : 'Vare';
-        var tekst = p ? p.textContent.trim() : '';
-        var url = location.origin + location.pathname + '#' + (k.getAttribute('data-id') || '');
-        var data = { title: navn + ' – Fladmark gård', text: tekst, url: url };
-        if (navigator.share) { navigator.share(data).catch(function () {}); }
-        else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () { alert('Lenken til ' + navn + ' er kopiert – lim den inn i en melding!'); }, function () { alert(url); });
-        } else { alert(url); }
-      });
-      var h = decodeURIComponent((location.hash || '').replace('#', ''));
-      if (h) {
-        setTimeout(function () {
-          var alle = document.querySelectorAll('.vare-kort');
-          for (var i = 0; i < alle.length; i++) {
-            if (alle[i].getAttribute('data-id') === h) { alle[i].click(); break; }
-          }
-        }, 300);
-      }
-    })();
-  </script>
+  
 
   <!-- Modal for å åpne varekort i full størrelse -->
   <div id="kort-modal" role="dialog" aria-modal="true" aria-label="Vareinformasjon">
