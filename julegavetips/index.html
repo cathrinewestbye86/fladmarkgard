@@ -77,6 +77,7 @@
     .onske-handling button { flex: 1; border: none; cursor: pointer; font-weight: 700; border-radius: 999px; padding: 10px 14px; font-size: 0.9rem; }
     .onske-del { background: #234D15; color: #fff; }
     .onske-tom { background: #f0f4ee; color: #234D15; }
+    .del-kort-knapp { position: absolute; top: 12px; left: 58px; z-index: 3; width: 40px; height: 40px; border: none; border-radius: 50%; background: rgba(255,255,255,0.94); font-size: 0.95rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(31,42,36,0.25); }
     #kort-modal { position: fixed; inset: 0; background: rgba(20,28,22,0.55); z-index: 1000; display: none; padding: 24px 16px; overflow-y: auto; }
     #kort-modal.aapen { display: flex; align-items: flex-start; justify-content: center; }
     #kort-modal-lukke { position: absolute; top: 16px; right: 20px; background: #fff; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 1.4rem; cursor: pointer; color: #234D15; box-shadow: 0 4px 12px rgba(31,42,36,0.25); }
@@ -406,6 +407,53 @@
       var knapper = document.querySelectorAll('.onske-knapp');
       for (var i = 0; i < knapper.length; i++) { knapper[i].classList.remove('paa'); knapper[i].textContent = '🤍'; }
     }
+  </script>
+
+  <script>
+    (function () {
+      function slug(s) {
+        return s.toLowerCase()
+          .replace(/[æÆ]/g, 'ae').replace(/[øØ]/g, 'o').replace(/[åÅ]/g, 'a')
+          .replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      }
+      var kort = document.querySelectorAll('.vare-kort');
+      for (var i = 0; i < kort.length; i++) {
+        var t = kort[i].querySelector('h3');
+        if (t) { kort[i].setAttribute('data-id', slug(t.textContent)); }
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'del-kort-knapp';
+        b.textContent = '🔗';
+        b.setAttribute('aria-label', 'Del dette kortet');
+        kort[i].appendChild(b);
+      }
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('.del-kort-knapp');
+        if (!b) return;
+        e.stopPropagation();
+        var k = b.closest('.vare-kort');
+        if (!k) return;
+        var t = k.querySelector('h3');
+        var p = k.querySelector('p');
+        var navn = t ? t.textContent.trim() : 'Vare';
+        var tekst = p ? p.textContent.trim() : '';
+        var url = location.origin + location.pathname + '#' + (k.getAttribute('data-id') || '');
+        var data = { title: navn + ' – Fladmark gård', text: tekst, url: url };
+        if (navigator.share) { navigator.share(data).catch(function () {}); }
+        else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { alert('Lenken til ' + navn + ' er kopiert – lim den inn i en melding!'); }, function () { alert(url); });
+        } else { alert(url); }
+      });
+      var h = decodeURIComponent((location.hash || '').replace('#', ''));
+      if (h) {
+        setTimeout(function () {
+          var alle = document.querySelectorAll('.vare-kort');
+          for (var i = 0; i < alle.length; i++) {
+            if (alle[i].getAttribute('data-id') === h) { alle[i].click(); break; }
+          }
+        }, 300);
+      }
+    })();
   </script>
 
   <!-- Modal for å åpne varekort i full størrelse -->
