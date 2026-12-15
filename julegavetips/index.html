@@ -364,7 +364,7 @@
         var b = e.target.closest('.onske-knapp');
         if (b) {
           e.stopPropagation();
-          var k = b.closest('.vare-kort');
+          var k = b.closest('.vare-kort, .opplevelse-kort');
           if (k) { var info = kortInfo(k); byttVare(info.navn, info.pris, false); }
         }
       });
