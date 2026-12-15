@@ -60,6 +60,8 @@
     .vare-kort { cursor: pointer; }
     .vare-kort > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
     .vare-kort .vipps-knapp, .vare-kort .bestill-info { display: none; }
+    .vare-kort .kun-popup { display: none; }
+    .kort-popup .kun-popup { display: block; }
     #kort-modal { position: fixed; inset: 0; background: rgba(20,28,22,0.55); z-index: 1000; display: none; padding: 24px 16px; overflow-y: auto; }
     #kort-modal.aapen { display: flex; align-items: flex-start; justify-content: center; }
     #kort-modal-lukke { position: absolute; top: 16px; right: 20px; background: #fff; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 1.4rem; cursor: pointer; color: #234D15; box-shadow: 0 4px 12px rgba(31,42,36,0.25); }
@@ -139,14 +141,11 @@
           <img src="../bilder/gavepakke-te.png" alt="Gavepakke med vinter-te og sjokolade fra Solberg &amp; Hansen" width="480" height="360" loading="lazy">
           <h3>Gavepakke med te og søtsaker</h3>
           <p>En komplett julegavepakke til te-entusiasten med to ulike teer og sjokoladesamlingen Julens Favoritter.</p>
-          <details>
-            <summary>Les mer om innholdet</summary>
-            <ul style="margin:10px 0 0;padding-left:20px;font-size:0.9rem;line-height:1.6;">
-              <li><strong>Vinter-te: Rød Kryddertoddy</strong> (70 g) – en fyldig fruktblanding med søte toner av nype, jordbær, mandel og lun kanel.</li>
-              <li><strong>Fireside</strong> (70 g) – en varmende rooibosblanding med et lunt preg av kanel og appelsin.</li>
-              <li><strong>Julens Favoritter</strong> (130 g) – en fristende samling sjokolade i tre smaksvarianter; riskrem med kirsebærfyll, bringebær med lakris og blåbær med lakris.</li>
-            </ul>
-          </details>
+          <ul class="kun-popup" style="margin:10px 0 0;padding-left:20px;font-size:0.9rem;line-height:1.6;">
+            <li><strong>Vinter-te: Rød Kryddertoddy</strong> (70 g) – en fyldig fruktblanding med søte toner av nype, jordbær, mandel og lun kanel.</li>
+            <li><strong>Fireside</strong> (70 g) – en varmende rooibosblanding med et lunt preg av kanel og appelsin.</li>
+            <li><strong>Julens Favoritter</strong> (130 g) – en fristende samling sjokolade i tre smaksvarianter; riskrem med kirsebærfyll, bringebær med lakris og blåbær med lakris.</li>
+          </ul>
           <span class="pris">199,-</span>
           <a class="vipps-knapp" href="https://betal.vipps.no/pk4f98">Betal med Vipps</a>
           <span class="bestill-info">Du får SMS når varen er pakket. Husk å legg til telefonnummeret ditt. Vi ses!</span>
