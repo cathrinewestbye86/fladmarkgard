@@ -48,6 +48,9 @@
     .opplevelse-kort h3 { margin: 0 0 8px; font-size: 1.1rem; }
     .opplevelse-kort p { margin: 0 0 14px; color: #4a544c; line-height: 1.55; flex-grow: 1; }
     .opplevelse-kort .kort-lenke { color: #234D15; font-weight: 600; text-decoration: none; font-size: 0.95rem; }
+    .vipps-knapp { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #FF5B25; color: #fff !important; font-weight: 700; text-decoration: none; border-radius: 10px; padding: 12px 20px; margin-top: 12px; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(255,91,37,0.25); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .vipps-knapp:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(255,91,37,0.35); }
+    .vare-kort .bestill-info { font-size: 0.82rem; color: #6b756d; margin-top: 8px; }
   </style>
 </head>
 <body class="bredere">
@@ -116,6 +119,8 @@
           <h3>Gavepakke med te og søtsaker</h3>
           <p>En komplett julegavepakke fra Solberg &amp; Hansen med to ulike teer og sjokolade. Leveres ferdigpakket i en fin grønn eske eller pakket inn.</p>
           <span class="pris">199,-</span>
+          <a class="vipps-knapp" href="https://betal.vipps.no/pk4f98" onclick="return confirm('Husk å skriv navn og mobilnummer i Vipps-meldingen, så vet vi hvem pakken er til. Godkjenne?');">Betal med Vipps</a>
+          <span class="bestill-info">Pakken forhåndsbestilles. Skriv navn og mobilnummer i Vipps-meldingen, så ordner vi henting i gårdsbutikken.</span>
         </div>
         <div class="vare-kort">
           <img src="../bilder/klassisk%20julekaffe.jpg" alt="Klassisk julekaffe fra Solberg &amp; Hansen" width="480" height="360" loading="lazy">
