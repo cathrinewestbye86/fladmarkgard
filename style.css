@@ -797,3 +797,13 @@ footer.main-footer p {
     padding: 16px 4px;
   }
 }
+
+/* --- Bookero-widget: stram inn toppmarg --- */
+[data-booking-widget] {
+  margin-top: 0 !important;
+}
+[data-booking-widget] > :first-child,
+[data-booking-widget] > :first-child > :first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
