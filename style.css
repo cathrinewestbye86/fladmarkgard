@@ -298,7 +298,7 @@ section {
 
 .om-oss-tekst p {
   font-size: 1.05rem;
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.75rem;
   text-align: left;
 }
 
@@ -491,7 +491,7 @@ footer.main-footer p {
 }
 
 .innhold-seksjon p {
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.75rem;
   font-size: 1.05rem;
 }
 
